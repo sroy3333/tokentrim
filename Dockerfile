@@ -14,7 +14,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm install --no-save tsx@4.19.2
 COPY --from=build /app/src ./src
 COPY --from=build /app/dist ./dist
-RUN mkdir -p /app/data && chown -R node:node /app/data
+
 USER node
 EXPOSE 3001
 CMD ["npx", "tsx", "src/server/index.ts"]

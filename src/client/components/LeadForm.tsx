@@ -50,11 +50,11 @@ export function LeadForm({ reportId, band }: Props) {
   if (status.kind === 'done') {
     return (
       <section aria-labelledby="lead-heading" className="rounded-xl border border-emerald-300 bg-emerald-50 p-5">
-        <h2 id="lead-heading" className="text-lg font-semibold text-emerald-900">Saved</h2>
+        <h2 id="lead-heading" className="text-lg font-semibold text-emerald-900">Done</h2>
         <p role="status" className="mt-1 text-sm text-emerald-900">
           {status.emailSent
             ? 'Check your inbox for the report link.'
-            : 'Saved. Email delivery is not set up on this server, so you will not receive a message yet.'}
+            : 'Email delivery is not set up on this server. Copy this page\u2019s link from the address bar to keep the report.'}
         </p>
       </section>
     );
@@ -67,8 +67,8 @@ export function LeadForm({ reportId, band }: Props) {
     <section aria-labelledby="lead-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 id="lead-heading" className="text-lg font-semibold">{heading}</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Optional details help us tailor follow-ups. We store your email with this report and send you a link. We do not
-        publish your email or company name.
+        We email you the report link. We do not store your email, company, or role on our servers. Company and role are
+        optional.
       </p>
       <form onSubmit={onSubmit} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate={false}>
         <div className="sm:col-span-2">

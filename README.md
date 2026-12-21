@@ -16,7 +16,7 @@ who pay for LLM APIs and have not had time to compare models.
 
 ## Quick start
 
-Requires Node.js 22.13 or later (the app uses the built-in `node:sqlite` module).
+Requires Node.js 22 or later.
 
 ```bash
 npm install
@@ -45,32 +45,34 @@ npm start                   # http://localhost:3001
 |---|---|---|
 | `PORT` | No (3001) | API port |
 | `APP_URL` | Yes in production | Public base URL, used in emails and OG tags |
-| `DATABASE_PATH` | No (`./data/tokentrim.db`) | SQLite file. Needs a persistent disk in production. |
 | `GROQ_API_KEY` | No | Enables AI intake. Without it, the manual form is used. |
 | `GROQ_INTAKE_MODEL` | No | Intake model id. Confirm it on Groq's model list before use. |
 | `INTAKE_DAILY_CAP` | No (300) | Maximum intake calls per UTC day, across all visitors |
 | `RESEND_API_KEY` | No | Enables report emails. Without it, links are logged. |
 | `EMAIL_FROM` | No | Sender address for Resend |
 
-## Deploy
+## Deploy (Render, free tier)
 
-The repo includes a `Dockerfile` and `fly.toml`. Docker has not been run against it yet (the daemon was not available
-when it was written), so test `docker build .` first.
+The app is stateless, so it runs on Render's free tier with no database and no persistent disk. Deploy with the
+included `Dockerfile`:
 
+1. Push the repo to GitHub.
+2. In Render, choose New, then Web Service, and connect the repo.
+3. Set Runtime to Docker and Instance Type to Free.
+4. Set the environment variable `APP_URL` to your Render URL (for example `https://tokentrim.onrender.com`).
+5. Deploy. The first visit after 15 minutes of inactivity takes about a minute while the service wakes.
 
-The API is an Express server with a SQLite file, so it needs a host that keeps a process running and has a persistent
-disk. Vercel's serverless model does not fit this design, so the recommended host is Fly.io with a volume mounted at
-`/app/data`. Set `DATABASE_PATH=/app/data/tokentrim.db` and `APP_URL` to your public URL, then `fly deploy`.
-Render also works, but its free tier has no persistent disk, so reports would be lost on restart.
+No payment method is needed for the free tier. Free services have 750 instance hours a month.
 
 ## Decisions
 
 1. **Express plus Vite React, not Next.js.** The API is small and the shared-report page only needs server-injected
    meta tags. Express keeps the server explicit and easy to read in an interview. Trade-off: no built-in image
    optimisation or edge rendering.
-2. **SQLite via `node:sqlite`, not Postgres.** It needs no hosted service to run, and the storage layer is six
-   functions in `src/server/db.ts`. Trade-off: a single writer and a single host. The swap to Postgres is covered in
-   ARCHITECTURE.md.
+2. **No database. The share link carries the workload.** The workload is compressed and base64url-encoded into the
+   link, and the server rebuilds the report from it on each request. Links keep working across restarts, deploys, and
+   sleeps, and there is nothing to back up or migrate. Trade-off: no lead records or analytics on the server. Leads are
+   only emailed. A database is covered in ARCHITECTURE.md.
 3. **AI only for intake. Cost math is deterministic.** The LLM turns text into fields, and Zod validates the result.
    Every dollar figure comes from `src/shared/engine.ts`, which has no I/O and is fully tested. Trade-off: intake can
    miss things the user did not write down, which is why extracted fields are shown for review and marked as inferred.
@@ -103,7 +105,7 @@ Still open before submission:
 - **Tier evidence is partial.** Five models have Artificial Analysis scores. Nine of fourteen are judgment calls.
   GPT-5.5 has no score on the checked page.
 - **Batch rates** for OpenAI and Mistral are not verified, so no batch saving is modeled for them.
-- **Deployment** to Fly.io, the Docker build test, and the Lighthouse run on the deployed URL.
+- **Deployment** to Render, and the Lighthouse run on the deployed URL.
 - **Screenshots** of the deployed app, the demo video, and the Google Form.
 - **Customer conversations** have not happened. CUSTOMER_CONVERSATIONS.md is a template with no invented interviews.
 - **Live intake** has been tested with mocked responses only, not a real Groq call.

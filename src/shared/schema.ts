@@ -40,7 +40,7 @@ export const Workload = z.object({
 export type Workload = z.infer<typeof Workload>;
 
 export const LeadInput = z.object({
-  reportId: z.string().min(4).max(20),
+  reportId: z.string().min(4).max(6000),
   email: z.string().email().max(200),
   company: z.string().max(120).optional().default(''),
   role: z.string().max(120).optional().default(''),

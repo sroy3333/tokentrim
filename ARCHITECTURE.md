@@ -16,7 +16,7 @@ flowchart LR
   W -->|POST /api/reports| API
   API --> E[Cost engine<br/>pure TypeScript, no LLM]
   E --> CAT[(Price catalog<br/>from official pages)]
-  E --> DB[(SQLite<br/>reports, leads, counters)]
+  E --> CODE[Share code in the URL<br/>no database]
   W -->|GET /api/reports/:id| API
   W -->|POST /api/leads| API
   API --> R[Resend email]
@@ -38,12 +38,12 @@ flowchart LR
    checks.
 5. **Engine.** `buildReport` runs the deterministic engine. For each line it computes the segments (routing and
    downgrade), then applies caching, batch, and committed capacity, recording the spend after each stage.
-6. **Storage.** The report and the workload are saved. The public view contains only the report, with no labels, emails,
-   or company names.
+6. **Share code.** The workload is compressed and base64url-encoded into the share link. Labels and the inferred flags
+   are left out, so the link reveals no names. Nothing is stored. The report is rebuilt from the code on each request.
 7. **Share.** `/r/:id` serves the app. For crawlers, the server injects OG and Twitter tags pointing to `/og/:id.png`,
    which renders the savings figure as a PNG (resvg).
 8. **Lead.** After the report is shown, the visitor may save an email with optional company, role, and spend band.
-   The lead is stored, and a Resend message with the link is sent if configured.
+   The lead is not stored. A Resend message with the link is sent if configured, and the spend band is logged.
 
 ## Why this stack
 
@@ -53,8 +53,8 @@ flowchart LR
 - **TypeScript throughout, with one shared module.** `src/shared` holds the catalog, schema, and engine. The client and
   server import the same types and the same engine, so the number shown is always the number computed.
 - **Zod.** One schema for form state, the API boundary, and LLM output. The intake path cannot write invalid data.
-- **SQLite via `node:sqlite`.** Built into Node 22, so there is no native build step and no hosted database to set up
-  for a one-day build. It is a single file on a persistent volume.
+- **No database.** The share code keeps the service stateless, so it runs on a free host with no disk. There is no
+  database to set up, back up, or migrate.
 - **Plain CSS bar chart for levers.** No charting library. Recharts was replaced because it made the report page slow on mobile (Lighthouse performance 75 to 82). The bar values are also shown as text for screen readers.
 - **resvg for OG images.** Renders SVG to PNG on the server. The image contains no user text, so it cannot be used to
   inject content.
@@ -89,11 +89,11 @@ in the catalog yet. A lower cap or a cheaper model widens the margin.
 
 ## What I would change for 10,000 reports a day
 
-- **Database:** Move from SQLite to Postgres (Neon or Supabase). Separate the `reports` table from `leads`, and index
+- **Storage:** Add Postgres (Neon or Supabase) only when you need lead records or analytics. Keep leads in their own table, and index
   `reports.created_at` for analytics.
 - **Rate limits:** Replace the in-memory map with Redis (Upstash `@upstash/ratelimit`), so limits hold across instances.
 - **Compute:** Keep the engine pure and cache the catalog-driven results by workload hash. Two identical workloads should
-  return the same stored report.
+  return the same report, so caching by code is cheap.
 - **Intake:** Add a response cache keyed on normalised text, and move the cap from a call count to a token budget
   tracked in Redis with alerts at 50%, 80%, and 100%.
 - **Reports and OG images:** Pre-render OG images to object storage (S3 or R2) on first view, so crawlers do not wait on

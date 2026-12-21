@@ -7,7 +7,7 @@ Status as of 2026-12-20. Items marked **You** need your own accounts, judgment, 
 | Item | Status | Owner |
 |---|---|---|
 | Public GitHub repo with all root files | Local git repo exists (1 commit). Repo not created. GitHub token in this environment is invalid. | You |
-| Live deployed URL (Fly.io, volume for SQLite) | Not deployed. Dockerfile and fly.toml are written. Docker build not yet tested. | You (needs Fly account) |
+| Live deployed URL (Render free tier, Docker) | Not deployed. The app is stateless, so no database is needed. Dockerfile is tested. | You (free Render account, no card needed) |
 | README.md: summary, 3+ screenshots, demo video, quick start, env vars, 5 Decisions | Written. Screenshots and video missing. | Screenshots: partly done locally. Video: You |
 | ARCHITECTURE.md: Mermaid diagram, data flow, stack, bounds, 10k/day | Written | Done |
 | BUILD_LOG.md: one entry per day, 6 entries | Day 1 written. Hours field blank. Days 2–6 empty. | You (write each day as it happens) |

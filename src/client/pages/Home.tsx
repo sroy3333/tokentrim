@@ -110,7 +110,7 @@ export function Home() {
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">See what your LLM bill could save</h1>
         <p className="max-w-2xl text-slate-600">
           Describe your workload in plain English, or fill in the form. We show your current spend, cheaper models that
-          meet your quality bar, and pricing levers you may be missing. Nothing is saved until you choose to.
+          meet your quality bar, and pricing levers you may be missing. Nothing is stored on our servers. Your share link holds the numbers.
         </p>
       </section>
 

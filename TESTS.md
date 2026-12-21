@@ -15,7 +15,7 @@ npx vitest run src/server/intake.test.ts
 
 Tests run in CI on every push to `main` (`.github/workflows/ci.yml`).
 
-## Cost engine: `src/shared/engine.test.ts` (10 tests)
+## Cost engine: `src/shared/engine.test.ts` (11 tests)
 
 | Test | What it covers |
 |---|---|
@@ -29,6 +29,7 @@ Tests run in CI on every push to `main` (`.github/workflows/ci.yml`).
 | routing sends only the assumed easy share to a cheaper model | 30% of requests are routed, the rest stay put |
 | report band reflects savings thresholds | Over $1,000/mo shows the Meterline CTA; under $50/mo is marked efficient |
 | every model with a benchmark score has the tier its score implies | Tiers follow the Artificial Analysis thresholds in MODEL_TIERS.md |
+| routing never sends a line to a model below its own quality bar | Easy traffic keeps the line's quality requirement |
 
 ## LLM output validation and fallback: `src/server/intake.test.ts` (10 tests)
 
@@ -44,6 +45,17 @@ Tests run in CI on every push to `main` (`.github/workflows/ci.yml`).
 | falls back when the service errors | Non-200 responses |
 | falls back when the request times out or cannot connect | Network failures |
 | rejects a workload line with an unknown model before any cost is calculated | Workload schema check |
+
+## Share code: `src/server/code.test.ts` (6 tests)
+
+| Test | What it covers |
+|---|---|
+| round-trips the engine fields | The report is rebuilt identically from the link |
+| does not put the line label into the code | Names stay out of the URL |
+| rejects characters outside the URL-safe alphabet | Malformed links return not found |
+| rejects codes that are not valid compressed JSON | Garbage input is rejected |
+| rejects oversized codes before decoding them | Oversized input is rejected before decoding |
+| rejects a valid payload that fails the workload schema | Unknown model ids are rejected |
 
 ## Not yet covered
 
