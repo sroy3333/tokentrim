@@ -169,8 +169,8 @@ export function Results({ report }: { report: Report }) {
           <li>Cache writes are charged at one per 5-minute window, the worst case for a hot prefix.</li>
           <li>Prices are standard paid-tier list prices from official pricing pages (see PRICING_SOURCES.md).</li>
           <li>
-            Quality tiers are judgment calls, not benchmarks yet (see MODEL_TIERS.md). Test any recommended model on
-            your own traffic before switching.
+            Quality tiers come from the Artificial Analysis leaderboard where a score exists. The rest are judgment
+            calls (see MODEL_TIERS.md). Test any recommended model on your own traffic before switching.
           </li>
         </ul>
       </section>

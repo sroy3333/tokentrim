@@ -194,8 +194,9 @@ function mergeSegments(segs: Segment[]): Segment[] {
 
 /**
  * Splits a line's traffic across models. Routing sends the easy share to the cheapest model
- * that meets the "cheapest" bar. Downgrade moves the remaining traffic to the cheapest model
- * that meets the line's own quality bar. Neither ever upgrades, and a frontier line is never changed.
+ * that meets the line's own quality bar, so easy traffic never goes below that bar. Downgrade
+ * moves the remaining traffic to the cheapest model that meets the same bar. Neither ever
+ * upgrades, and a frontier line is never changed.
  */
 export function segmentsFor(
   line: WorkloadLine,
@@ -210,7 +211,7 @@ export function segmentsFor(
   }
 
   const unit = (m: ModelPrice) => monthlyCost(m, 1, t, NO_LEVERS);
-  const cheapestEasy = cheapestBy(eligibleModels(line.task, 'cheapest'), unit);
+  const cheapestEasy = cheapestBy(eligibleModels(line.task, line.quality), unit);
   const target = cheapestBy(eligibleModels(line.task, line.quality), unit);
   const easyModel = unit(cheapestEasy) < unit(current) ? cheapestEasy : current;
   const hardModel = unit(target) < unit(current) ? target : current;
@@ -292,7 +293,7 @@ function describePlan(line: WorkloadLine, segments: Segment[]): string {
 }
 
 const REASON_BY_LEVER: Record<Exclude<LeverName, 'committed'>, string> = {
-  routing: 'Easy requests can run on a smaller model that still meets the cheapest bar for this task',
+  routing: "Easy requests can run on a cheaper model that still meets this line's quality requirement",
   downgrade: 'A cheaper model meets the quality requirement for this task',
   caching: 'The repeated prefix is billed at the provider cache-read rate',
   batch: 'Requests that can wait qualify for the provider batch rate',

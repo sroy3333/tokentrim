@@ -103,6 +103,14 @@ describe('cost engine', () => {
     }
   });
 
+  it('routing never sends a line to a model below its own quality bar', () => {
+    const line: WorkloadLine = { ...base, quality: 'good_enough', task: 'chat' };
+    const segs = segmentsFor(line, { routing: true, downgrade: true });
+    for (const s of segs) {
+      expect(getModel(s.modelId).tier, s.modelId).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('routing sends only the assumed easy share to a cheaper model', () => {
     const segs = segmentsFor({ ...base, quality: 'good_enough', task: 'chat' }, { routing: true, downgrade: false });
     const easy = segs.find((s) => s.modelId !== 'gpt-5.5');
