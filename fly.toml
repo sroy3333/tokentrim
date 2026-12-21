@@ -3,14 +3,14 @@
 #   fly volumes create tt_data --size 1 --region bom
 #   fly secrets set GROQ_API_KEY=... RESEND_API_KEY=...
 #   fly deploy
-app = "tokentrim-REPLACE_ME"
+app = "tokentrim-sukanya"
 primary_region = "bom"
 
 [build]
 
 [env]
   PORT = "3001"
-  APP_URL = "https://tokentrim-REPLACE_ME.fly.dev"
+  APP_URL = "https://tokentrim-sukanya.fly.dev"
   DATABASE_PATH = "/app/data/tokentrim.db"
   INTAKE_DAILY_CAP = "300"
   GROQ_INTAKE_MODEL = "llama-3.3-70b-versatile"
